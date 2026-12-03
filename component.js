@@ -1,7 +1,7 @@
 import { LitElement, html, css } from 'lit'
 import { unsafeHTML } from 'lit/directives/unsafe-html.js'
-import { load as parseYaml } from 'js-yaml/browser'
 import { tagName } from './definition.js'
+import { parseInfoboxYaml } from './infobox-yaml.js'
 import { isExternalLink, renderMarkdown } from './markdown.js'
 import { DarkMode } from './theme.js'
 
@@ -376,8 +376,7 @@ export class BlockInfoboxMdElement extends LitElement {
     }
     let parsed
     try {
-      // Aliases can turn sequences into cycles or expand them when each item is rendered.
-      parsed = parseYaml(source, { maxAliases: 0 })
+      parsed = parseInfoboxYaml(source)
     } catch (err) {
       // -> Naming the fence, because it is the answer nine times out of ten: markdown reads an
       //    indented line as structure of its own and hands this the text without the indentation

@@ -5,10 +5,10 @@ export const definition = {
   icon: 'info-popup',
   template: `\`\`\`yaml
 "**City**": "*Montréal*"
-"[Public transport](/transport)":
+[Public transport](/transport):
   Metro: true
   Monorail: false
-Website: "[City website](https://example.org/)"
+Website: [City website](https://example.org/)
 \`\`\``,
   contentEditor: 'code',
   props: [

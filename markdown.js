@@ -20,6 +20,15 @@ md.renderer.rules.link_open = (tokens, index, options, _env, renderer) => {
   return renderer.renderToken(tokens, index, options)
 }
 
+export function isMarkdownLink(source) {
+  if (!source.startsWith('[') || !source.endsWith(')')) {
+    return false
+  }
+  const [inline] = md.parseInline(source, {})
+  const outer = inline.children.filter(({ level }) => level === 0)
+  return outer.length === 2 && outer[0].type === 'link_open' && outer[1].type === 'link_close'
+}
+
 // Only the parser's output goes to Lit's unsafeHTML. Raw HTML in the source is escaped.
 export function renderMarkdown(source, inline = false) {
   return inline ? md.renderInline(source) : md.render(source)
