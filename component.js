@@ -73,8 +73,7 @@ function linkOf(text) {
 /**
  * One value, as it is shown.
  *
- * A list reads as one line, since an infobox row is a line: "French, English" rather than a bullet
- * list squeezed into half a column.
+ * A list reads as comma-separated items: "French, English" rather than a bullet list.
  */
 function valueOf(value, inline = false) {
   if (typeof value === 'boolean') {
@@ -99,17 +98,13 @@ function valueOf(value, inline = false) {
   >`
 }
 
-/**
- * The rows a value turns into.
- *
- * A nested mapping becomes a group of its own with a heading, which is how an infobox shows a cluster
- * of related facts. Anything else is a single row.
- */
-function rowsOf(value) {
-  if (value && typeof value === 'object' && !Array.isArray(value)) {
-    return Object.entries(value).map(([label, nested]) => ({ label, value: nested }))
-  }
-  return [{ value }]
+function fieldOf(label, value) {
+  return html`
+    <div class="field">
+      <dt>${unsafeHTML(renderMarkdown(label, true))}</dt>
+      <dd>${valueOf(value)}</dd>
+    </div>
+  `
 }
 
 /**
@@ -170,12 +165,7 @@ export class BlockInfoboxMdElement extends LitElement {
         text-align: center;
       }
 
-      /*
-        Padded on every side, so the picture reads as something sitting in the box rather than as a
-        lid on the rows below it. The bottom edge matters as much as the others: the first row of the
-        list draws no line over it — the card's own border is what closes the header above — so
-        without it the facts start immediately under the image.
-      */
+      /* Leave space between the picture and the first label. */
       figure {
         margin: 0;
         padding: 12px;
@@ -195,32 +185,26 @@ export class BlockInfoboxMdElement extends LitElement {
         opacity: 0.75;
       }
 
-      dl {
-        display: grid;
-        grid-template-columns: minmax(6em, auto) 1fr;
-        gap: 0;
-        margin: 0;
-        padding: 0;
-      }
-
-      dt,
+      .facts,
       dd {
         margin: 0;
-        padding: 7px 12px;
-        border-top: 1px solid var(--infobox-rule);
       }
-      dl > :is(dt, dd):is(:first-child, :nth-child(2)) {
-        border-top: 0;
+
+      .facts > div:not(:last-child) {
+        border-bottom: 1px solid var(--infobox-rule);
+      }
+
+      .field {
+        padding: 7px 12px;
+        overflow-wrap: anywhere;
       }
 
       dt {
         font-weight: 600;
-        overflow-wrap: anywhere;
       }
 
-      dd {
-        min-width: 0;
-        overflow-wrap: anywhere;
+      .field > dd {
+        margin-top: 2px;
       }
 
       dd > :first-child {
@@ -239,50 +223,16 @@ export class BlockInfoboxMdElement extends LitElement {
         padding-inline-start: 1.5em;
       }
 
-      /*
-        -> A nested mapping: its own heading across both columns, then its rows under it
-
-        Shaded top-down rather than flat, so the heading reads as the lid of the group under it: the
-        pale edge catches the eye where the group starts and the colour settles into the one the box's
-        own name is drawn on. The two stops are declared per theme, since "lighter" in dark mode is a
-        lighter dark grey and not a step towards white.
-      */
-      .group {
-        grid-column: 1 / -1;
+      .group > dt {
         padding: 7px 12px;
-        border-top: 1px solid var(--infobox-rule);
         background-image: linear-gradient(to bottom, var(--infobox-head-top), var(--infobox-head));
-        font-weight: 600;
+        overflow-wrap: anywhere;
         text-align: center;
       }
 
-      /*
-        The rule that closes a group.
-        Thicker than the ones between rows, and in the border colour rather than the rule colour, so
-        that a row belonging to the group and a row that follows it are told apart at a glance — the
-        heading marks where the group starts, this marks where it stops.
-      */
-      dl > :is(dt, dd).is-group-end {
+      /* Use a thicker line between a group and the next entry. */
+      .facts > .group:not(:last-child) {
         border-bottom: 3px solid var(--infobox-border);
-      }
-
-      /* -> At the foot of the box there is nothing to separate from, and the card's own border is there */
-      dl > :is(dt, dd):is(:last-child, :nth-last-child(2)) {
-        border-bottom: 0;
-      }
-
-      /*
-        Whatever comes next drops its own line: the thick one above it is the separation, and the two
-        together would read as a single rule of an odd weight.
-
-        Two selectors because a row is two children of the grid — the label and the value — so the
-        line over it is drawn twice, once per column. Leaving the second one on broke the rule in
-        half: nothing above the label, a hairline above the value. A group heading spans both columns
-        and is only ever the one element, which is why the second selector asks for a dd.
-      */
-      dl > dd.is-group-end + *,
-      dl > dd.is-group-end + * + dd {
-        border-top: 0;
       }
 
       /*
@@ -467,26 +417,24 @@ export class BlockInfoboxMdElement extends LitElement {
         ${this._error ? html`<div class="error">${this._error}</div>` : null}
         ${this._entries.length > 0
           ? html`
-              <dl>
+              <dl class="facts">
                 ${this._entries.map(([label, value]) => {
-                  const rows = rowsOf(value)
-                  const isGroup = rows.length === 0 || rows[0].label !== undefined
-                  return html`
-                    ${isGroup
-                      ? html`<div class="group">${unsafeHTML(renderMarkdown(label, true))}</div>`
-                      : null}
-                    ${rows.map((row, index) => {
-                      // -> The pair that closes a group carries the rule that separates it from
-                      //    whatever is listed after it
-                      const groupEnd = isGroup && index === rows.length - 1 ? 'is-group-end' : ''
-                      return html`
-                        <dt class="${groupEnd}">
-                          ${unsafeHTML(renderMarkdown(row.label ?? label, true))}
-                        </dt>
-                        <dd class="${groupEnd}">${valueOf(row.value)}</dd>
-                      `
-                    })}
-                  `
+                  if (value && typeof value === 'object' && !Array.isArray(value)) {
+                    const fields = Object.entries(value)
+                    return html`
+                      <div class="group">
+                        <dt>${unsafeHTML(renderMarkdown(label, true))}</dt>
+                        <dd>
+                          ${fields.length
+                            ? html`<dl class="facts">
+                                ${fields.map(([label, value]) => fieldOf(label, value))}
+                              </dl>`
+                            : null}
+                        </dd>
+                      </div>
+                    `
+                  }
+                  return fieldOf(label, value)
                 })}
               </dl>
             `

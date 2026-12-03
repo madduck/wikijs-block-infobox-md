@@ -1,8 +1,9 @@
 # Infobox (Markdown) for Wiki.js 3.x
 
-Infobox (Markdown) uses the layout and YAML format of the built-in Infobox. It
-renders Markdown in row labels, group headings, and text values. The name above
-the box and the image caption stay plain text.
+Infobox (Markdown) uses the YAML format of the built-in Infobox. It puts each
+value below its label, including within groups. It renders Markdown in labels,
+group headings, and text values. The name above the box and the image caption
+stay plain text.
 
 ## Build and install
 
