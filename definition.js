@@ -2,7 +2,7 @@ export const definition = {
   block: 'infobox-md',
   name: 'Infobox (Markdown)',
   description: 'Shows a summary box with Markdown labels and values.',
-  icon: 'activity-feed',
+  icon: 'info-popup',
   template: `\`\`\`yaml
 "**City**": "*Montréal*"
 "[Public transport](/transport)":

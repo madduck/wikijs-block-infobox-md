@@ -17,6 +17,7 @@ test('builds a Wiki.js v1 package with the Markdown infobox definition and modul
   assert.equal(header.block, 'infobox-md')
   assert.equal(header.definition.block, header.block)
   assert.equal(header.definition.name, 'Infobox (Markdown)')
+  assert.equal(header.definition.icon, 'info-popup')
   assert.equal(header.definition.version, version)
   assert.equal(header.definition.contentEditor, 'code')
   assert.match(header.definition.template, /^```yaml\n[\s\S]+\n```$/)
