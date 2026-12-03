@@ -31,6 +31,12 @@ Website: "[City website](https://example.org/)"
       type: 'string',
       label: 'Image Caption',
       hint: 'Shown under the picture.'
+    },
+    {
+      name: 'width',
+      type: 'string',
+      label: 'Width',
+      hint: 'Width on wide screens, for example 24rem or 40%. The default is 320px.'
     }
   ]
 }

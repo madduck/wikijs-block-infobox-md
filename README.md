@@ -20,10 +20,14 @@ not need npm or a copy of this project.
 ## Use the block
 
 In the block picker, choose **Infobox (Markdown)**. Set **Name**, then edit the
-block content. Or add this to a Markdown page:
+block content. To change the width on wide screens, set **Width** to a CSS width
+such as `24rem` or `40%`. If you leave it blank, the width is `320px`. On
+screens up to `800px` wide, the infobox fills the content column.
+
+Or add this to a Markdown page:
 
 ````markdown
-::block-infobox-md{name="Montréal"}
+::block-infobox-md{name="Montréal" width="24rem"}
 
 ```yaml
 "**City**": "*Montréal*"

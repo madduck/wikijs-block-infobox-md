@@ -129,7 +129,7 @@ export class BlockInfoboxMdElement extends LitElement {
         display: block;
         float: right;
         clear: right;
-        width: 320px;
+        width: var(--infobox-width, 320px);
         max-width: 100%;
         margin: 4px 0 16px 24px !important;
         /*
@@ -143,7 +143,7 @@ export class BlockInfoboxMdElement extends LitElement {
         z-index: 1;
       }
 
-      /* -> Below a certain width the column cannot spare 320px, and a full-width card reads better */
+      /* Use the full column width on narrow screens. */
       @media (max-width: 800px) {
         :host {
           float: none;
@@ -376,6 +376,8 @@ export class BlockInfoboxMdElement extends LitElement {
        */
       imageCaption: { type: String },
 
+      width: { type: String },
+
       // Internal Properties
       _entries: { state: true },
       _error: { state: true }
@@ -387,6 +389,7 @@ export class BlockInfoboxMdElement extends LitElement {
     this.name = ''
     this.image = ''
     this.imageCaption = ''
+    this.width = ''
     this._entries = []
     this._error = ''
     // -> Puts `dark` on this element for the styles above to key off
@@ -436,6 +439,16 @@ export class BlockInfoboxMdElement extends LitElement {
       return
     }
     this._entries = Object.entries(parsed)
+  }
+
+  updated(changedProperties) {
+    if (changedProperties.has('width')) {
+      if (CSS.supports('width', this.width)) {
+        this.style.setProperty('--infobox-width', this.width)
+      } else {
+        this.style.removeProperty('--infobox-width')
+      }
+    }
   }
 
   render() {

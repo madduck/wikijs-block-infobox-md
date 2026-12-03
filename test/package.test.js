@@ -23,7 +23,7 @@ test('builds a Wiki.js v1 package with the Markdown infobox definition and modul
   assert.match(header.definition.template, /^```yaml\n[\s\S]+\n```$/)
   assert.deepEqual(
     header.definition.props.map(({ name, type }) => [name, type]),
-    [['name', 'string'], ['image', 'file'], ['imageCaption', 'string']]
+    [['name', 'string'], ['image', 'file'], ['imageCaption', 'string'], ['width', 'string']]
   )
   assert.equal(header.files.length, 1)
 
